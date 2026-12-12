@@ -228,6 +228,16 @@ Small single-purpose tools that use the same API:
 - [memecoin-trending](https://github.com/blixtrade/memecoin-trending): Trending Memecoins
 - [memecoin-price](https://github.com/blixtrade/memecoin-price): Memecoin Price API
 - [memecoin-launchpad-tracker](https://github.com/blixtrade/memecoin-launchpad-tracker): Memecoin Launchpad Tracker
+- [pumpfun-api](https://github.com/blixtrade/pumpfun-api): pump.fun API for JavaScript
+- [memecoin-api-python](https://github.com/blixtrade/memecoin-api-python): Memecoin API for Python
+- [memecoin-scanner](https://github.com/blixtrade/memecoin-scanner): Memecoin Scanner
+- [smart-money-tracker](https://github.com/blixtrade/smart-money-tracker): Smart Money Tracker
+- [pumpfun-sniper-alerts](https://github.com/blixtrade/pumpfun-sniper-alerts): pump.fun Sniper Alerts
+- [memecoin-telegram-bot](https://github.com/blixtrade/memecoin-telegram-bot): Memecoin Telegram Bot
+- [pumpfun-discord-alerts](https://github.com/blixtrade/pumpfun-discord-alerts): pump.fun Discord Alerts
+- [memecoin-mcp-server](https://github.com/blixtrade/memecoin-mcp-server): Memecoin MCP Server
+- [memecoin-portfolio-tracker](https://github.com/blixtrade/memecoin-portfolio-tracker): Memecoin Portfolio Tracker
+- [memecoin-copycat-checker](https://github.com/blixtrade/memecoin-copycat-checker): Memecoin Copycat Checker
 
 
 ## FAQ
