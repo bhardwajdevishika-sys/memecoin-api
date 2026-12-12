@@ -229,7 +229,6 @@ Small single-purpose tools that use the same API:
 - [memecoin-price](https://github.com/blixtrade/memecoin-price): Memecoin Price API
 - [memecoin-launchpad-tracker](https://github.com/blixtrade/memecoin-launchpad-tracker): Memecoin Launchpad Tracker
 
-Coming from another tool? See [Axiom](https://github.com/blixtrade/axiom-api-alternative), [GMGN](https://github.com/blixtrade/gmgn-api-alternative), [Photon](https://github.com/blixtrade/photon-api-alternative), [fomo](https://github.com/blixtrade/fomo-api-alternative), [DEX Screener](https://github.com/blixtrade/dexscreener-api-alternative), [Birdeye](https://github.com/blixtrade/birdeye-api-alternative).
 
 ## FAQ
 
