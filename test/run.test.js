@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { memecoin, crypto, API } from '../index.js';
+
+let calls = [];
+globalThis.fetch = async (url, init = {}) => { calls.push({ url: String(url), init }); return new Response(JSON.stringify({ data: { ok: true } }), { status: 200 }); };
+process.env.MEMECOINAPI_KEY = 'c2a_test';
+
+test('every catalog endpoint has a function', () => {
+  assert.equal(Object.keys(memecoin).length + Object.keys(crypto).length, 88);
+  for (const f of [...Object.values(memecoin), ...Object.values(crypto)]) assert.equal(typeof f, 'function');
+});
+
+test('path, query and auth', async () => {
+  calls = [];
+  assert.deepEqual(await memecoin.firstBuyers('8o9YbJHdhhpJgyPoWDRZBqvJkKCiKZYuVkW6Qpccpump', { limit: 5 }), { ok: true });
+  assert.equal(calls[0].url, API + '/v1/memecoin/token/8o9YbJHdhhpJgyPoWDRZBqvJkKCiKZYuVkW6Qpccpump/first-buyers?limit=5');
+  assert.equal(calls[0].init.headers.authorization, 'Bearer c2a_test');
+});
+
+test('POST body', async () => {
+  calls = [];
+  await memecoin.prices({ mints: ['8o9YbJHdhhpJgyPoWDRZBqvJkKCiKZYuVkW6Qpccpump'] });
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { mints: ['8o9YbJHdhhpJgyPoWDRZBqvJkKCiKZYuVkW6Qpccpump'] });
+});
+
+test('missing path value fails before any request', async () => {
+  calls = [];
+  assert.throws(() => memecoin.safety(), /Missing mint/);
+  assert.equal(calls.length, 0);
+});
+
+test('missing key fails before any request', async () => {
+  delete process.env.MEMECOINAPI_KEY; calls = [];
+  await assert.rejects(memecoin.trending(), (e) => e.code === 'missing_api_key');
+  assert.equal(calls.length, 0);
+  process.env.MEMECOINAPI_KEY = 'c2a_test';
+});
