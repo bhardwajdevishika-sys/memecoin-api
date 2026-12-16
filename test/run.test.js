@@ -37,3 +37,18 @@ test('missing key fails before any request', async () => {
   assert.equal(calls.length, 0);
   process.env.MEMECOINAPI_KEY = 'c2a_test';
 });
+test('endpoint options forward caller abort and timeout', async () => {
+  const original = globalThis.fetch;
+  const controller = new AbortController();
+  globalThis.fetch = (_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+  try {
+    const request = memecoin.launches({ signal: controller.signal });
+    controller.abort();
+    await assert.rejects(request, (error) => error.name === 'AbortError');
+    await assert.rejects(memecoin.launches({ timeoutMs: 25 }), (error) => error.name === 'TimeoutError');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
