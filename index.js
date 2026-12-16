@@ -14,7 +14,7 @@ function ep(method, path, pathNames, queryNames, bodyNames) {
     const query = {}, body = {};
     for (const n of queryNames) if (opts[n] != null) query[n] = opts[n];
     for (const n of bodyNames) if (opts[n] != null) body[n] = opts[n];
-    return call(p, { key: opts.key, query, body: method === 'POST' ? body : undefined, auth: !['/v1/crypto/status', '/v1/crypto/feed'].includes(path) });
+    return call(p, { key: opts.key, query, body: method === 'POST' ? body : undefined, timeoutMs: opts.timeoutMs, signal: opts.signal, auth: !['/v1/crypto/status', '/v1/crypto/feed'].includes(path) });
   };
 }
 
