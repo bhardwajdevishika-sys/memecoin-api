@@ -37,3 +37,15 @@ test('missing key fails before any request', async () => {
   assert.equal(calls.length, 0);
   process.env.MEMECOINAPI_KEY = 'c2a_test';
 });
+test('base URL can be overridden per call or through the current environment', async () => {
+  calls = [];
+  await memecoin.launches({ baseUrl: 'https://example.test/', key: 'test' });
+  assert.equal(calls[0].url, 'https://example.test/v1/memecoin/launches');
+  process.env.MEMECOINAPI_URL = 'https://environment.test/';
+  try {
+    await memecoin.launches({ key: 'test' });
+    assert.equal(calls[1].url, 'https://environment.test/v1/memecoin/launches');
+  } finally {
+    delete process.env.MEMECOINAPI_URL;
+  }
+});
