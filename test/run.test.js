@@ -37,3 +37,15 @@ test('missing key fails before any request', async () => {
   assert.equal(calls.length, 0);
   process.env.MEMECOINAPI_KEY = 'c2a_test';
 });
+test('public crypto endpoints work without a key', async () => {
+  delete process.env.MEMECOINAPI_KEY; calls = [];
+  try {
+    await crypto.status();
+    await crypto.feed();
+    assert.equal(calls.length, 2);
+    for (const request of calls) assert.equal(request.init.headers.authorization, undefined);
+    await assert.rejects(memecoin.trending(), (error) => error.code === 'missing_api_key');
+  } finally {
+    process.env.MEMECOINAPI_KEY = 'c2a_test';
+  }
+});
