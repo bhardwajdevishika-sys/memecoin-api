@@ -4,42 +4,32 @@
   "description": "Memecoin API SDK for JavaScript: 88 endpoints for pump.fun and every launchpad. New tokens, bonding curves, holders, bundles, snipers, dev history, rug checks, wallet PnL, trending, live WebSocket. memecoinapi.com",
   "type": "module",
   "main": "index.js",
+  "types": "./index.d.ts",
   "exports": "./index.js",
   "files": [
     "index.js",
+    "index.d.ts",
     "cli.js",
     "lib"
   ],
   "scripts": {
     "test": "node --test test/run.test.js"
   },
-  "keywords": [
-    "memecoin-api",
-    "memecoin",
-    "pumpfun",
-    "pump-fun",
-    "solana",
-    "solana-api",
-    "crypto-api",
-    "sdk",
-    "javascript",
-    "nodejs",
-    "pumpfun-api",
-    "bonding-curve",
-    "rug-check",
-    "token-holders",
-    "trading-bot",
-    "memecoin-trading",
-    "websocket",
-    "mcp",
-    "letsbonk",
-    "web3"
-  ],
-  "homepage": "https://memecoinapi.com",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/blixtrade/memecoin-api.git"
+  "bin": {
+    "memecoin": "./cli.js"
   },
+  "keywords": [
+    "memecoin",
+    "pump.fun",
+    "pumpfun",
+    "solana",
+    "launchpad",
+    "bonding-curve",
+    "api",
+    "sdk",
+    "websocket",
+    "trading"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=18"
