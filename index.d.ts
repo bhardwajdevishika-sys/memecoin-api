@@ -1,7 +1,7 @@
 /** TypeScript declarations for memecoin-api. */
 
 export interface CallOptions {
-  /** API key; defaults to process.env.MEMECOIN_API_KEY. */
+  /** API key; defaults to process.env.MEMECOINAPI_KEY. */
   key?: string;
   /** Per-request timeout in milliseconds (default 30000). */
   timeoutMs?: number;
@@ -33,15 +33,17 @@ export function call(
 ): Promise<any>;
 
 export class MemecoinApiError extends Error {
-  status: number | null;
-  code: string | null;
+  status: number | undefined;
+  code: string | undefined;
   data: unknown;
-  constructor(message: string, status?: number | null, code?: string | null, data?: unknown);
+  constructor(message: string, status?: number, code?: string, data?: unknown);
 }
 
 export interface StreamOptions {
-  key?: string;
-  topics?: string[];
+  /** Stream channel to subscribe to (default 'launches'). */
+  channel?: string;
+  /** Optional mint address to filter the subscription. */
+  mint?: string;
   onEvent?: (event: any) => void;
   onError?: (event: Event) => void;
   onClose?: (event: CloseEvent) => void;
@@ -51,6 +53,8 @@ export interface StreamOptions {
   maxReconnects?: number;
   /** Base delay for reconnect backoff in milliseconds (default 250). */
   baseDelayMs?: number;
+  /** API key; defaults to process.env.MEMECOINAPI_KEY. */
+  key?: string;
   WebSocketImpl?: typeof WebSocket;
 }
 
@@ -68,8 +72,5 @@ declare const _default: {
   crypto: typeof crypto;
   stream: typeof stream;
   call: typeof call;
-  API: typeof API;
-  KEY_URL: typeof KEY_URL;
-  MemecoinApiError: typeof MemecoinApiError;
 };
 export default _default;
