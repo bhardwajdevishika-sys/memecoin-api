@@ -631,17 +631,15 @@ export const crypto = {
   perpCandles: ep("GET", "/v1/crypto/perp/:symbol/candles", ["symbol"], ["venue","interval","limit"], []),
 };
 
-export default { memecoin, crypto, stream, call };
+                                                                                                    }
 // Live launches + trades over WebSocket. Returns a handle; call handle.close() to stop.
 // opts.onError/onClose are notified of socket events. With opts.reconnect, an
 // unexpected close reconnects with backoff (opts.maxReconnects, opts.baseDelayMs)
 // and resubscribes; a manual close() never reconnects.
-export function stream({ key, topics, onEvent, onError, onClose, reconnect = false, maxReconnects = 5, baseDelayMs = 250, WebSocketImpl } = {}) {
-  key = key || process.env.MEMECOIN_API_KEY;
-  if (!key) throw new MemecoinApiError(`No API key. Get a free one at ${KEY_URL} and set MEMECOIN_API_KEY or pass { key }.`, 401, 'no_key');
+export function stream({ channel = 'launches', mint, onEvent, onError, onClose, reconnect = false, maxReconnects = 5, baseDelayMs = 250, key = process.env.MEMECOINAPI_KEY, WebSocketImpl } = {}) {
   const Impl = WebSocketImpl || globalThis.WebSocket;
   if (!Impl) throw new Error('No WebSocket implementation: use Node 22+, a browser, or pass { WebSocketImpl }.');
-  const url = `${API.replace(/^http/, 'ws')}/v1/stream?key=${encodeURIComponent(key)}`;
+  const url = `${API.replace(/^http/, 'ws')}/v1/memecoin/stream?key=${encodeURIComponent(key)}`;
   let socket = null;
   let closed = false;
   let attempts = 0;
@@ -650,7 +648,7 @@ export function stream({ key, topics, onEvent, onError, onClose, reconnect = fal
     socket = new Impl(url);
     socket.onopen = () => {
       attempts = 0;
-      if (topics?.length) socket.send(JSON.stringify({ subscribe: topics }));
+      socket.send(JSON.stringify({ subscribe: channel, ...(mint ? { mint } : {}) }));
     };
     socket.onmessage = (m) => { try { onEvent?.(JSON.parse(m.data)); } catch { onEvent?.(m.data); } };
     socket.onerror = (event) => { onError?.(event); };
@@ -667,3 +665,5 @@ export function stream({ key, topics, onEvent, onError, onClose, reconnect = fal
     get socket() { return socket; },
   };
 }
+
+export default { memecoin, crypto, stream, call };
