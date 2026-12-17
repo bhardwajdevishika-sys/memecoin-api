@@ -6,7 +6,12 @@ The official-style Node.js client for **[memecoinapi.com](https://memecoinapi.co
   <a href="https://memecoinapi.com"><b>memecoinapi.com</b></a> &middot; <a href="https://memecoinapi.com/keys"><b>Get an API key &rarr;</b></a> &middot; <a href="https://memecoinapi.com/endpoints/">All endpoints</a> &middot; <a href="https://memecoinapi.com/mcp/">MCP server for Claude and Cursor</a>
 </p>
 
-![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen) ![endpoints](https://img.shields.io/badge/endpoints-88-orange)
+[![GitHub stars](https://img.shields.io/github/stars/blixtrade/memecoin-api?style=flat&color=14f195)](https://github.com/blixtrade/memecoin-api/stargazers) [![Tests](https://github.com/blixtrade/memecoin-api/actions/workflows/test.yml/badge.svg)](https://github.com/blixtrade/memecoin-api/actions/workflows/test.yml) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen) ![endpoints](https://img.shields.io/badge/endpoints-88-orange)
+
+<p align="center">
+  <img src="assets/demo.svg" alt="memecoin-api terminal demo" width="820">
+</p>
+
 
 ## Install
 
