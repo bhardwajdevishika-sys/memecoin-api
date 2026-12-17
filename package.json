@@ -32,7 +32,11 @@
     "rug-check",
     "token-holders",
     "trading-bot",
-    "memecoin-trading"
+    "memecoin-trading",
+    "websocket",
+    "mcp",
+    "letsbonk",
+    "web3"
   ],
   "homepage": "https://memecoinapi.com",
   "repository": {
