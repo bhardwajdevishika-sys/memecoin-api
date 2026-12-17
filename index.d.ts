@@ -35,8 +35,7 @@ export function call(
 export class MemecoinApiError extends Error {
   status: number | undefined;
   code: string | undefined;
-  data: unknown;
-  constructor(message: string, status?: number, code?: string, data?: unknown);
+  constructor(message: string, status?: number, code?: string);
 }
 
 export interface StreamOptions {
