@@ -9,29 +9,36 @@
   "files": [
     "index.js",
     "index.d.ts",
-    "cli.js",
     "lib"
   ],
   "scripts": {
-    "test": "node --test test/run.test.js"
-  },
-  "bin": {
-    "memecoin": "./cli.js"
+    "test": "node --test"
   },
   "keywords": [
     "memecoin",
-    "pump.fun",
     "pumpfun",
+    "pump.fun",
     "solana",
     "launchpad",
     "bonding-curve",
+    "meme-coin",
+    "crypto",
     "api",
     "sdk",
     "websocket",
-    "trading"
+    "trading",
+    "dexscreener",
+    "rug-check",
+    "wallet-pnl"
   ],
   "license": "MIT",
+  "homepage": "https://memecoinapi.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blixtrade/memecoin-api"
+  },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "mcpName": "com.memecoinapi/memecoin-api"
 }
