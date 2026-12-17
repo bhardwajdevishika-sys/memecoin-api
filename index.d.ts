@@ -21,6 +21,16 @@ export type Endpoint = (...args: any[]) => Promise<any>;
 export const memecoin: Record<string, Endpoint>;
 export const crypto: Record<string, Endpoint>;
 export const API: string;
+export const KEY_URL: string;
+
+export function call(
+  path: string,
+  options?: CallOptions & {
+    query?: Record<string, unknown>;
+    body?: unknown;
+    auth?: boolean;
+  },
+): Promise<any>;
 
 export class MemecoinApiError extends Error {
   status: number | null;
@@ -53,5 +63,13 @@ export interface StreamHandle {
 
 export function stream(options?: StreamOptions): StreamHandle;
 
-declare const _default: typeof memecoin;
+declare const _default: {
+  memecoin: typeof memecoin;
+  crypto: typeof crypto;
+  stream: typeof stream;
+  call: typeof call;
+  API: typeof API;
+  KEY_URL: typeof KEY_URL;
+  MemecoinApiError: typeof MemecoinApiError;
+};
 export default _default;
