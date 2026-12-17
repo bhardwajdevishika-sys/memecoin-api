@@ -79,3 +79,59 @@ test('base URL can be overridden per call or through the current environment', a
     delete process.env.MEMECOINAPI_URL;
   }
 });
+import { call, stream } from '../index.js';
+
+const mockFetch = globalThis.fetch;
+const jsonRes = (status, body) => ({ ok: status < 300, status, headers: { get: () => null }, json: async () => body });
+
+test('GET retry with backoff on 5xx', async () => {
+  let n = 0;
+  globalThis.fetch = async () => (++n < 3 ? jsonRes(500, { error: { message: 'boom' } }) : jsonRes(200, { data: { ok: true } }));
+  try {
+    assert.deepEqual(await call('/v1/memecoin/new', { retry: 2, baseDelayMs: 1 }), { ok: true });
+    assert.equal(n, 3);
+  } finally { globalThis.fetch = mockFetch; }
+});
+
+test('no retry on 4xx or POST', async () => {
+  let n = 0;
+  globalThis.fetch = async () => { n += 1; return jsonRes(404, { error: { message: 'nope', code: 'not_found' } }); };
+  try {
+    await assert.rejects(call('/v1/memecoin/new', { retry: 2, baseDelayMs: 1 }), (e) => e.status === 404);
+    assert.equal(n, 1);
+  } finally { globalThis.fetch = mockFetch; }
+  n = 0;
+  globalThis.fetch = async () => { n += 1; return jsonRes(500, { error: { message: 'boom' } }); };
+  try {
+    await assert.rejects(call('/v1/memecoin/new', { body: {}, retry: 2, baseDelayMs: 1 }), (e) => e.status === 500);
+    assert.equal(n, 1);
+  } finally { globalThis.fetch = mockFetch; }
+});
+
+test('stream onError/onClose and reconnect resubscribes', async () => {
+  const instances = [];
+  class FakeSocket {
+    constructor(url) { this.url = url; this.sent = []; instances.push(this); }
+    send(data) { this.sent.push(JSON.parse(data)); }
+    close() { this.onclose?.({}); }
+  }
+  let errors = 0;
+  let closes = 0;
+  const handle = stream({
+    key: 'c2a_test', reconnect: true, maxReconnects: 2, baseDelayMs: 1,
+    WebSocketImpl: FakeSocket, onError: () => { errors += 1; }, onClose: () => { closes += 1; },
+  });
+  instances[0].onopen();
+  assert.deepEqual(instances[0].sent, [{ subscribe: 'launches' }]);
+  instances[0].onerror({});
+  instances[0].onclose({});
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.equal(errors, 1);
+  assert.equal(closes, 1);
+  assert.equal(instances.length, 2);
+  instances[1].onopen();
+  assert.deepEqual(instances[1].sent, [{ subscribe: 'launches' }]);
+  handle.close();
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.equal(instances.length, 2);
+});
