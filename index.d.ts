@@ -26,10 +26,7 @@ export class MemecoinApiError extends Error {
   status: number | null;
   code: string | null;
   data: unknown;
-  constructor(
-    message: string,
-    options?: { status?: number | null; code?: string | null; data?: unknown },
-  );
+  constructor(message: string, status?: number | null, code?: string | null, data?: unknown);
 }
 
 export interface StreamOptions {
