@@ -1,0 +1,60 @@
+/** TypeScript declarations for memecoin-api. */
+
+export interface CallOptions {
+  /** API key; defaults to process.env.MEMECOIN_API_KEY. */
+  key?: string;
+  /** Per-request timeout in milliseconds (default 30000). */
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  baseUrl?: string;
+  /** Retry GET requests on HTTP 429/5xx and network errors. `true` = 2 retries. */
+  retry?: boolean | number;
+  /** Base delay for retry/reconnect backoff in milliseconds (default 250). */
+  baseDelayMs?: number;
+  /** Endpoint-specific query/body parameters. */
+  [param: string]: unknown;
+}
+
+/** Every endpoint resolves with the API response `data` payload. */
+export type Endpoint = (...args: any[]) => Promise<any>;
+
+export const memecoin: Record<string, Endpoint>;
+export const crypto: Record<string, Endpoint>;
+export const API: string;
+
+export class MemecoinApiError extends Error {
+  status: number | null;
+  code: string | null;
+  data: unknown;
+  constructor(
+    message: string,
+    options?: { status?: number | null; code?: string | null; data?: unknown },
+  );
+}
+
+export interface StreamOptions {
+  key?: string;
+  topics?: string[];
+  onEvent?: (event: any) => void;
+  onError?: (event: Event) => void;
+  onClose?: (event: CloseEvent) => void;
+  /** Reconnect (and resubscribe) after an unexpected close. */
+  reconnect?: boolean;
+  /** Maximum reconnect attempts (default 5). */
+  maxReconnects?: number;
+  /** Base delay for reconnect backoff in milliseconds (default 250). */
+  baseDelayMs?: number;
+  WebSocketImpl?: typeof WebSocket;
+}
+
+export interface StreamHandle {
+  /** Stop reconnecting and close the socket. */
+  close: () => void;
+  /** The current underlying socket, if connected. */
+  readonly socket: WebSocket | null;
+}
+
+export function stream(options?: StreamOptions): StreamHandle;
+
+declare const _default: typeof memecoin;
+export default _default;
