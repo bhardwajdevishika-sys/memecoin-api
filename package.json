@@ -1,5 +1,5 @@
 {
-  "name": "memecoin-api",
+  "name": "@blixtrade/memecoin-api",
   "version": "1.0.0",
   "description": "Memecoin API SDK for JavaScript: 88 endpoints for pump.fun and every launchpad. New tokens, bonding curves, holders, bundles, snipers, dev history, rug checks, wallet PnL, trending, live WebSocket. memecoinapi.com",
   "type": "module",
@@ -46,5 +46,8 @@
   },
   "bugs": {
     "url": "https://github.com/blixtrade/memecoin-api/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
