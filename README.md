@@ -6,7 +6,7 @@ The official-style Node.js client for **[memecoinapi.com](https://memecoinapi.co
   <a href="https://memecoinapi.com"><b>memecoinapi.com</b></a> &middot; <a href="https://memecoinapi.com/keys"><b>Get an API key &rarr;</b></a> &middot; <a href="https://memecoinapi.com/endpoints/">All endpoints</a> &middot; <a href="https://memecoinapi.com/mcp/">MCP server for Claude and Cursor</a>
 </p>
 
-[![GitHub stars](https://img.shields.io/github/stars/blixtrade/memecoin-api?style=flat&color=14f195)](https://github.com/blixtrade/memecoin-api/stargazers) [![Tests](https://github.com/blixtrade/memecoin-api/actions/workflows/test.yml/badge.svg)](https://github.com/blixtrade/memecoin-api/actions/workflows/test.yml) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen) ![endpoints](https://img.shields.io/badge/endpoints-88-orange)
+[![npm version](https://img.shields.io/npm/v/%40blixtrade%2Fmemecoin-api?color=14f195)](https://www.npmjs.com/package/@blixtrade/memecoin-api) [![npm downloads](https://img.shields.io/npm/dm/%40blixtrade%2Fmemecoin-api)](https://www.npmjs.com/package/@blixtrade/memecoin-api) [![GitHub stars](https://img.shields.io/github/stars/blixtrade/memecoin-api?style=flat&color=14f195)](https://github.com/blixtrade/memecoin-api/stargazers) [![Tests](https://github.com/blixtrade/memecoin-api/actions/workflows/test.yml/badge.svg)](https://github.com/blixtrade/memecoin-api/actions/workflows/test.yml) ![license](https://img.shields.io/badge/license-MIT-green) ![node](https://img.shields.io/badge/node-%3E%3D18-blue) ![deps](https://img.shields.io/badge/dependencies-0-brightgreen) ![endpoints](https://img.shields.io/badge/endpoints-88-orange)
 
 <p align="center">
   <img src="assets/demo.svg" alt="memecoin-api terminal demo" width="820">
@@ -16,7 +16,7 @@ The official-style Node.js client for **[memecoinapi.com](https://memecoinapi.co
 ## Install
 
 ```bash
-npm install github:blixtrade/memecoin-api
+npm install @blixtrade/memecoin-api
 export MEMECOINAPI_KEY=c2a_your_key        # PowerShell: $env:MEMECOINAPI_KEY="c2a_your_key"
 ```
 
@@ -25,7 +25,7 @@ Make the key at [memecoinapi.com/keys](https://memecoinapi.com/keys). Calls cost
 ## Quick start
 
 ```js
-import { memecoin, crypto, stream } from 'memecoin-api';
+import { memecoin, crypto, stream } from '@blixtrade/memecoin-api';
 
 // Newest pump.fun launches
 const { launches } = await memecoin.launches({ limit: 10 });
