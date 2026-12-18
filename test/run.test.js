@@ -53,6 +53,7 @@ test('public crypto endpoints work without a key', async () => {
 
 test('endpoint options forward caller abort and timeout', async () => {
   const original = globalThis.fetch;
+  const keepAlive = setTimeout(() => {}, 5000);
   const controller = new AbortController();
   globalThis.fetch = (_url, { signal }) => new Promise((_resolve, reject) => {
     signal.addEventListener('abort', () => reject(signal.reason), { once: true });
@@ -63,6 +64,7 @@ test('endpoint options forward caller abort and timeout', async () => {
     await assert.rejects(request, (error) => error.name === 'AbortError');
     await assert.rejects(memecoin.launches({ timeoutMs: 25 }), (error) => error.name === 'TimeoutError');
   } finally {
+    clearTimeout(keepAlive);
     globalThis.fetch = original;
   }
 });
