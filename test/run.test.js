@@ -135,3 +135,22 @@ test('stream onError/onClose and reconnect resubscribes', async () => {
   await new Promise((resolve) => setTimeout(resolve, 25));
   assert.equal(instances.length, 2);
 });
+
+test('stream requires an API key and ignores subscribed/malformed frames', () => {
+  class FakeSocket {
+    constructor(url) { this.url = url; }
+    send() {}
+    close() {}
+  }
+  assert.throws(
+    () => stream({ key: '', WebSocketImpl: FakeSocket }),
+    (e) => e.status === 401 && e.code === 'missing_api_key',
+  );
+  const events = [];
+  const handle = stream({ key: 'c2a_test', WebSocketImpl: FakeSocket, onEvent: (e) => events.push(e) });
+  handle.socket.onmessage({ data: JSON.stringify({ type: 'subscribed', channel: 'launches' }) });
+  handle.socket.onmessage({ data: 'not json' });
+  handle.socket.onmessage({ data: JSON.stringify({ type: 'launch', mint: 'abc' }) });
+  assert.deepEqual(events, [{ type: 'launch', mint: 'abc' }]);
+  handle.close();
+});

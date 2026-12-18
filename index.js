@@ -631,12 +631,12 @@ export const crypto = {
   perpCandles: ep("GET", "/v1/crypto/perp/:symbol/candles", ["symbol"], ["venue","interval","limit"], []),
 };
 
-                                                                                                    }
 // Live launches + trades over WebSocket. Returns a handle; call handle.close() to stop.
 // opts.onError/onClose are notified of socket events. With opts.reconnect, an
 // unexpected close reconnects with backoff (opts.maxReconnects, opts.baseDelayMs)
 // and resubscribes; a manual close() never reconnects.
 export function stream({ channel = 'launches', mint, onEvent, onError, onClose, reconnect = false, maxReconnects = 5, baseDelayMs = 250, key = process.env.MEMECOINAPI_KEY, WebSocketImpl } = {}) {
+  if (!key) throw new MemecoinApiError('No API key. Make one at ' + KEY_URL + ', then: export MEMECOINAPI_KEY=c2a_...', 401, 'missing_api_key');
   const Impl = WebSocketImpl || globalThis.WebSocket;
   if (!Impl) throw new Error('No WebSocket implementation: use Node 22+, a browser, or pass { WebSocketImpl }.');
   const url = `${API.replace(/^http/, 'ws')}/v1/memecoin/stream?key=${encodeURIComponent(key)}`;
@@ -650,7 +650,7 @@ export function stream({ channel = 'launches', mint, onEvent, onError, onClose, 
       attempts = 0;
       socket.send(JSON.stringify({ subscribe: channel, ...(mint ? { mint } : {}) }));
     };
-    socket.onmessage = (m) => { try { onEvent?.(JSON.parse(m.data)); } catch { onEvent?.(m.data); } };
+    socket.onmessage = (m) => { let e; try { e = JSON.parse(m.data); } catch { return; } if (e.type !== 'subscribed') onEvent?.(e); };
     socket.onerror = (event) => { onError?.(event); };
     socket.onclose = (event) => {
       onClose?.(event);
