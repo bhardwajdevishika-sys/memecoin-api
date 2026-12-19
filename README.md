@@ -255,6 +255,14 @@ Small single-purpose tools that use the same API:
 
 **Can AI agents use it?** Yes, through the hosted [MCP server](https://memecoinapi.com/mcp/) or this SDK.
 
+## Contributing
+
+Zero runtime dependencies and a fast offline test suite (`npm test` — no API key required).
+
+- Browse open **[good first issues](https://github.com/blixtrade/memecoin-api/labels/good%20first%20issue)** or **[all open Blix Trade issues](https://github.com/search?q=org%3Ablixtrade+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22&type=issues)**.
+- Comment on an issue to claim it, then open a PR (see [CONTRIBUTING.md](https://github.com/blixtrade/.github/blob/main/CONTRIBUTING.md)).
+- Merged PR contributors are credited in release notes, listed on the [@blixtrade org profile](https://github.com/blixtrade), and invited as community org members.
+
 ## License
 
 MIT. Not affiliated with pump.fun or any launchpad named here. Nothing here is financial advice.
