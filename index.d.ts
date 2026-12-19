@@ -38,6 +38,23 @@ export class MemecoinApiError extends Error {
   constructor(message: string, status?: number, code?: string);
 }
 
+/** Defaults applied to every call made through a client; per-call values win. */
+export interface ClientOptions {
+  key?: string;
+  baseUrl?: string;
+  timeoutMs?: number;
+}
+
+/** A client whose endpoint, stream, and call methods share configured defaults. */
+export interface Client {
+  memecoin: typeof memecoin;
+  crypto: typeof crypto;
+  stream: typeof stream;
+  call: typeof call;
+}
+
+export function createClient(defaults?: ClientOptions): Client;
+
 export interface StreamOptions {
   /** Stream channel to subscribe to (default 'launches'). */
   channel?: string;
@@ -54,6 +71,8 @@ export interface StreamOptions {
   baseDelayMs?: number;
   /** API key; defaults to process.env.MEMECOINAPI_KEY. */
   key?: string;
+  /** API base URL; defaults to MEMECOINAPI_URL or the package API URL. */
+  baseUrl?: string;
   WebSocketImpl?: typeof WebSocket;
 }
 
@@ -71,5 +90,6 @@ declare const _default: {
   crypto: typeof crypto;
   stream: typeof stream;
   call: typeof call;
+  createClient: typeof createClient;
 };
 export default _default;

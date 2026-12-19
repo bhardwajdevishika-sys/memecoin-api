@@ -1,8 +1,60 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { memecoin, crypto, API } from '../index.js';
+import { memecoin, crypto, API, createClient } from '../index.js';
 
 let calls = [];
+test('client timeout defaults and per-call overrides', async () => {
+  const originalTimeout = AbortSignal.timeout;
+  const observed = [];
+  AbortSignal.timeout = (ms) => {
+    observed.push(ms);
+    return originalTimeout.call(AbortSignal, ms);
+  };
+  try {
+    const client = createClient({ timeoutMs: 5000 });
+    await client.memecoin.launches();
+    await client.memecoin.launches({ timeoutMs: 1000 });
+    await client.crypto.price('example');
+    assert.deepEqual(observed, [5000, 1000, 5000]);
+  } finally {
+    AbortSignal.timeout = originalTimeout;
+  }
+});
+
+test('client key and base URL defaults apply to endpoints and per-call values win', async () => {
+  calls = [];
+  const client = createClient({ key: 'c2a_default', baseUrl: 'https://client.test/', timeoutMs: 5000 });
+  await client.memecoin.launches();
+  await client.call('/v1/memecoin/launches');
+  await client.memecoin.launches({ key: 'c2a_override', baseUrl: 'https://override.test/', timeoutMs: 1000 });
+  await client.memecoin.launches({ key: undefined, baseUrl: undefined, timeoutMs: undefined });
+
+  assert.equal(calls[0].url, 'https://client.test/v1/memecoin/launches');
+  assert.equal(calls[0].init.headers.authorization, 'Bearer c2a_default');
+  assert.equal(calls[1].url, 'https://client.test/v1/memecoin/launches');
+  assert.equal(calls[1].init.headers.authorization, 'Bearer c2a_default');
+  assert.equal(calls[2].url, 'https://override.test/v1/memecoin/launches');
+  assert.equal(calls[2].init.headers.authorization, 'Bearer c2a_override');
+  assert.equal(calls[3].url, 'https://client.test/v1/memecoin/launches');
+  assert.equal(calls[3].init.headers.authorization, 'Bearer c2a_default');
+});
+
+test('client binds stream key and base URL defaults with per-call overrides', () => {
+  const urls = [];
+  class FakeSocket {
+    constructor(url) { this.url = url; urls.push(url); }
+    send() {}
+    close() {}
+  }
+
+  const client = createClient({ key: 'c2a_stream_default', baseUrl: 'https://stream.test/' });
+  client.stream({ WebSocketImpl: FakeSocket }).close();
+  client.stream({ key: 'c2a_stream_override', baseUrl: 'https://override.test/', WebSocketImpl: FakeSocket }).close();
+
+  assert.equal(urls[0], 'wss://stream.test/v1/memecoin/stream?key=c2a_stream_default');
+  assert.equal(urls[1], 'wss://override.test/v1/memecoin/stream?key=c2a_stream_override');
+});
+
 globalThis.fetch = async (url, init = {}) => { calls.push({ url: String(url), init }); return new Response(JSON.stringify({ data: { ok: true } }), { status: 200 }); };
 process.env.MEMECOINAPI_KEY = 'c2a_test';
 
