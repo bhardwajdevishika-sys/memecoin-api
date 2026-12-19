@@ -14,7 +14,7 @@ function ep(method, path, pathNames, queryNames, bodyNames) {
     const query = {}, body = {};
     for (const n of queryNames) if (opts[n] != null) query[n] = opts[n];
     for (const n of bodyNames) if (opts[n] != null) body[n] = opts[n];
-    return call(p, { key: opts.key, query, body: method === 'POST' ? body : undefined, timeoutMs: opts.timeoutMs, signal: opts.signal, baseUrl: opts.baseUrl, auth: !['/v1/crypto/status', '/v1/crypto/feed'].includes(path) });
+    return call(p, { key: opts.key, query, body: method === 'POST' ? body : undefined, timeoutMs: opts.timeoutMs, signal: opts.signal, baseUrl: opts.baseUrl, auth: !['/v1/crypto/status', '/v1/crypto/feed'].includes(path) ,retry:opts.retry,baseDelayMs:opts.baseDelayMs});
   };
 }
 
@@ -631,14 +631,39 @@ export const crypto = {
   perpCandles: ep("GET", "/v1/crypto/perp/:symbol/candles", ["symbol"], ["venue","interval","limit"], []),
 };
 
-/** Live launches, graduations and trades over WebSocket (Node 22+, or pass WebSocketImpl). */
-export function stream({ channel = 'launches', mint, onEvent, key = process.env.MEMECOINAPI_KEY, WebSocketImpl = globalThis.WebSocket } = {}) {
+// Live launches + trades over WebSocket. Returns a handle; call handle.close() to stop.
+// opts.onError/onClose are notified of socket events. With opts.reconnect, an
+// unexpected close reconnects with backoff (opts.maxReconnects, opts.baseDelayMs)
+// and resubscribes; a manual close() never reconnects.
+export function stream({ channel = 'launches', mint, onEvent, onError, onClose, reconnect = false, maxReconnects = 5, baseDelayMs = 250, key = process.env.MEMECOINAPI_KEY, WebSocketImpl } = {}) {
   if (!key) throw new MemecoinApiError('No API key. Make one at ' + KEY_URL + ', then: export MEMECOINAPI_KEY=c2a_...', 401, 'missing_api_key');
-  if (!WebSocketImpl) throw new Error('No WebSocket in this Node. Use Node 22+ or pass WebSocketImpl (e.g. from the ws package).');
-  const ws = new WebSocketImpl(API.replace(/^http/, 'ws') + '/v1/memecoin/stream?key=' + encodeURIComponent(key));
-  ws.onopen = () => ws.send(JSON.stringify(mint ? { subscribe: channel, mint } : { subscribe: channel }));
-  ws.onmessage = (m) => { let e; try { e = JSON.parse(m.data); } catch { return; } if (e.type !== 'subscribed') onEvent?.(e); };
-  return ws;
+  const Impl = WebSocketImpl || globalThis.WebSocket;
+  if (!Impl) throw new Error('No WebSocket implementation: use Node 22+, a browser, or pass { WebSocketImpl }.');
+  const url = `${API.replace(/^http/, 'ws')}/v1/memecoin/stream?key=${encodeURIComponent(key)}`;
+  let socket = null;
+  let closed = false;
+  let attempts = 0;
+  let timer = null;
+  const connect = () => {
+    socket = new Impl(url);
+    socket.onopen = () => {
+      attempts = 0;
+      socket.send(JSON.stringify({ subscribe: channel, ...(mint ? { mint } : {}) }));
+    };
+    socket.onmessage = (m) => { let e; try { e = JSON.parse(m.data); } catch { return; } if (e.type !== 'subscribed') onEvent?.(e); };
+    socket.onerror = (event) => { onError?.(event); };
+    socket.onclose = (event) => {
+      onClose?.(event);
+      if (closed || !reconnect || attempts >= maxReconnects) return;
+      timer = setTimeout(connect, baseDelayMs * 2 ** attempts);
+      attempts += 1;
+    };
+  };
+  connect();
+  return {
+    close() { closed = true; if (timer) clearTimeout(timer); socket?.close(); },
+    get socket() { return socket; },
+  };
 }
 
 export default { memecoin, crypto, stream, call };

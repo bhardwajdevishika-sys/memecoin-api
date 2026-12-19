@@ -4,9 +4,11 @@
   "description": "Memecoin API SDK for JavaScript: 88 endpoints for pump.fun and every launchpad. New tokens, bonding curves, holders, bundles, snipers, dev history, rug checks, wallet PnL, trending, live WebSocket. memecoinapi.com",
   "type": "module",
   "main": "index.js",
+  "types": "./index.d.ts",
   "exports": "./index.js",
   "files": [
     "index.js",
+    "index.d.ts",
     "cli.js",
     "lib"
   ],
@@ -25,6 +27,7 @@
     "javascript",
     "nodejs",
     "pumpfun-api",
+    "launchpad",
     "bonding-curve",
     "rug-check",
     "token-holders",
