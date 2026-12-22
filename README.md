@@ -48,6 +48,22 @@ stream({ channel: 'launches', onEvent: (e) => console.log(e.symbol, e.mint) });
 
 Every function returns the endpoint's `data`. Errors throw `MemecoinApiError` with `status` and `code`.
 
+Use `createClient` to share an API key, base URL, or timeout across calls. Options passed to an individual method override the client defaults; `undefined` leaves the default in place.
+
+```js
+import { createClient } from '@blixtrade/memecoin-api';
+
+const api = createClient({
+  key: process.env.MEMECOINAPI_KEY,
+  baseUrl: 'https://api.memecoinapi.com',
+  timeoutMs: 5000,
+});
+
+await api.memecoin.launches();
+await api.memecoin.launches({ timeoutMs: 1000 }); // override just this call
+api.stream({ channel: 'launches', onEvent: console.log });
+```
+
 ## Every endpoint
 
 ### Crypto: Prices
