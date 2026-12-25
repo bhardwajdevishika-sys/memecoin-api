@@ -13,6 +13,17 @@ The official-style Node.js client for **[memecoinapi.com](https://memecoinapi.co
 </p>
 
 
+## Try in 5 seconds (no API key needed)
+
+Test live upstream status and latency immediately with zero signup:
+
+```js
+import { crypto } from '@blixtrade/memecoin-api';
+
+const health = await crypto.status(); // no API key required
+console.log(health);
+```
+
 ## Install
 
 ```bash
